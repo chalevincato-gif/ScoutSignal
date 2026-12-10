@@ -262,3 +262,11 @@ The synthetic benchmark measures behavior on annotated cases. The historical run
 ## Roadmap
 
 Complete independent blinded review and assess materiality and ambiguity errors before choosing a new research default. The proposed v0.4 integration adds optional downstream notifications, reports and reminders while ScoutSignal retains monitoring, research and approval. [v0.4 n8n proposal](docs/V04_N8N_ARCHITECTURE.md)
+
+## License
+
+ScoutSignal's original project code is licensed under the MIT License.
+See [LICENSE](LICENSE).
+
+Third-party dependencies, model weights and external services retain
+their respective licenses and terms.
