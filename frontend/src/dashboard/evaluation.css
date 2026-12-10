@@ -1,0 +1,135 @@
+.evaluation-console,
+.evaluation-panel {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+.evaluation-console > .page-heading { margin-bottom: var(--space-2); }
+
+.evaluation-panel {
+  padding: clamp(1rem, 2.3vw, 1.5rem);
+  border: 1px solid var(--line, #dbe5da);
+  border-radius: var(--radius);
+  background: var(--surface, #fff);
+}
+
+.evaluation-panel > summary {
+  font-weight: 650;
+}
+
+.evaluation-panel > p {
+  margin-block: 0;
+}
+
+.evaluation-muted {
+  color: var(--muted, #4b6457);
+}
+
+.evaluation-reference {
+  border-inline-start: .2rem solid var(--amber, #986817);
+}
+.evaluation-reference .table-wrap { width: 100%; margin-block: var(--space-3); }
+.frozen-table { min-width: 32rem; font-variant-numeric: tabular-nums; }
+.frozen-table tbody th { background: var(--surface); }
+
+.evaluation-filters {
+  display: grid;
+  gap: .75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+}
+
+.evaluation-filters select {
+  display: block;
+  margin-block-start: .25rem;
+}
+
+.evaluation-chart {
+  margin: 0;
+  padding: 1rem;
+  background: var(--canvas, #f3f6f1);
+  border-radius: .5rem;
+}
+
+.evaluation-chart figcaption {
+  font-weight: 650;
+}
+
+.evaluation-chart ul {
+  display: grid;
+  gap: .6rem;
+  margin: .75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.evaluation-chart li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(4rem, auto);
+  gap: .65rem;
+  overflow-wrap: anywhere;
+}
+
+.evaluation-chart strong {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.evaluation-track {
+  height: .55rem;
+  border-radius: 1rem;
+  background: var(--line, #dbe5da);
+  overflow: hidden;
+}
+
+.evaluation-track > div {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent, #22513e);
+}
+
+.evaluation-table {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line, #dbe5da);
+  border-radius: .5rem;
+}
+
+.evaluation-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.evaluation-table :is(th, td) {
+  min-width: 8rem;
+  padding: .65rem .8rem;
+  border-block-end: 1px solid var(--line, #dbe5da);
+  text-align: start;
+  vertical-align: top;
+}
+
+.evaluation-table :is(th[scope="row"], th:first-child) {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--surface, #fff);
+}
+
+.evaluation-reviews fieldset {
+  display: grid;
+  justify-items: start;
+  gap: .75rem;
+  min-width: 0;
+  border: 1px solid var(--line, #dbe5da);
+  border-radius: .5rem;
+}
+.evaluation-reviews label:has(input[type="checkbox"]) { display: flex; align-items: center; gap: var(--space-2); }
+
+.evaluation-reviews input[type="checkbox"] {
+  display: inline-block;
+  width: auto;
+  margin-inline-end: .4rem;
+}

@@ -1,0 +1,89 @@
+.watch-board {
+  margin-top: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.watch-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: .75rem;
+  padding: .85rem 1rem;
+}
+
+.watch-filters label:first-child { flex: 1 1 14rem; max-width: 25rem; }
+.watch-filters select { display: block; margin-top: .25rem; }
+.watch-scroll { overflow-x: auto; }
+.watch-table { width: 100%; min-width: 44rem; border-collapse: collapse; font-size: .875rem; }
+.watch-table :is(th, td) { text-align: left; padding: .75rem 1rem; vertical-align: top; border-top: 1px solid var(--line); }
+.watch-table thead th { color: var(--muted); background: var(--canvas); }
+.watch-table tbody th { width: 25%; font-weight: 400; }
+.watch-table tbody th a, .watch-table small { display: block; color: var(--muted); }
+.watch-table td:nth-child(5) { min-width: 13rem; }
+.watch-table button { min-height: 2rem; padding: .3rem .65rem; font-size: .8rem; }
+.watch-no-results { padding: 1rem; border-top: 1px solid var(--line); color: var(--muted); }
+
+.watch-state {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.watch-state::before { content: ''; width: .48rem; height: .48rem; border-radius: 50%; background: var(--muted); }
+.watch-state[data-state="Scheduled"]::before { background: var(--green); }
+.watch-state[data-state="Paused"]::before { background: var(--amber); }
+.watch-controls, .watch-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .5rem; }
+.watch-controls { margin-top: .4rem; align-items: start; flex-direction: column; }
+.watch-actions label { display: flex; gap: .35rem; align-items: center; font-size: .8rem; }
+.watch-actions select { min-height: 2rem; width: auto; padding: .25rem; }
+.watch-history { list-style: none; padding: 0; margin: .4rem 0 0; }
+.watch-history li { padding: .45rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+
+.evidence-card { display: grid; gap: var(--space-3); justify-items: start; }
+.evidence-card > .card-heading, .evidence-comparison { width: 100%; }
+.evidence-card .analysis > button { justify-self: start; }
+.evidence-card .proposal > dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 4fr); gap: var(--space-2) var(--space-4); }
+.evidence-card .card-heading > div { min-width: 0; }
+.evidence-source { display: block; font-size: .875rem; }
+.evidence-comparison {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  border-radius: .5rem;
+  overflow: hidden;
+}
+.evidence-pane { background: var(--canvas); }
+.evidence-pane + .evidence-pane { border-left: 1px solid var(--line); }
+.evidence-pane h5 {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .65rem .8rem;
+  margin: 0;
+  font: inherit;
+  font-weight: 650;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.evidence-pane h5 span { font-size: .8rem; }
+.evidence-before h5 span { color: var(--red); }
+.evidence-after h5 span { color: var(--green); }
+.evidence-pane > p { padding: .8rem; color: var(--muted); font-size: .875rem; }
+.evidence-quotes { list-style: none; padding: 0; margin: 0; }
+.evidence-quotes li { padding: .75rem .8rem; overflow-wrap: anywhere; }
+.evidence-quotes li + li { border-top: 1px solid var(--line); }
+.evidence-quotes blockquote { margin: 0 0 .3rem; white-space: pre-wrap; }
+.evidence-quotes a { font-size: .8rem; }
+.evidence-before .evidence-quotes blockquote,
+.evidence-after .evidence-quotes blockquote { border-inline-start: 2px solid currentColor; padding: 6px 9px; border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.evidence-before .evidence-quotes blockquote { color: var(--red); background: var(--red-soft); }
+.evidence-after .evidence-quotes blockquote { color: var(--green); background: var(--green-soft); }
+
+@media (max-width: 600px) {
+  .evidence-comparison { grid-template-columns: 1fr; }
+  .evidence-card .proposal > dl { grid-template-columns: 1fr; }
+  .evidence-pane + .evidence-pane { border-left: 0; border-top: 1px solid var(--line); }
+}

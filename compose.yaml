@@ -1,0 +1,85 @@
+name: scoutsignal
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: scoutsignal
+      POSTGRES_USER: scoutsignal
+      POSTGRES_HOST_AUTH_METHOD: trust
+    networks: [database]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U scoutsignal -d scoutsignal"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - pgdata:/var/lib/postgresql
+  api:
+    build: .
+    networks: [default, database]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: &app_environment
+      AUTH_MODE: ${AUTH_MODE:-demo}
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      SESSION_HOURS: ${SESSION_HOURS:-24}
+      WORKER_POLL_SECONDS: ${WORKER_POLL_SECONDS:-2}
+      WORKER_TIMEOUT_SECONDS: ${WORKER_TIMEOUT_SECONDS:-180}
+      WORKER_MAX_ATTEMPTS: ${WORKER_MAX_ATTEMPTS:-4}
+      DATABASE_URL: postgresql+psycopg://scoutsignal@db:5432/scoutsignal
+      MONITOR_MODE: ${MONITOR_MODE:-mock}
+      CHANGEDETECTION_URL: ${COMPOSE_CHANGEDETECTION_URL:-http://monitor:5000}
+      CHANGEDETECTION_API_KEY: ${CHANGEDETECTION_API_KEY:-}
+      CHANGEDETECTION_BROWSER: ${CHANGEDETECTION_BROWSER:-false}
+      LLM_MODE: ${LLM_MODE:-mock}
+      LLM_BASE_URL: ${LLM_BASE_URL:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      LLM_TIMEOUT_SECONDS: ${LLM_TIMEOUT_SECONDS:-30}
+      LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-2048}
+      LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-2}
+      LLM_INPUT_USD_PER_MILLION: ${LLM_INPUT_USD_PER_MILLION:-}
+      LLM_OUTPUT_USD_PER_MILLION: ${LLM_OUTPUT_USD_PER_MILLION:-}
+      LLM_MONTHLY_WORKSPACE_BUDGET_USD: ${LLM_MONTHLY_WORKSPACE_BUDGET_USD:-}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2).close()"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  worker:
+    build: .
+    command: ["python", "-m", "scoutsignal.worker"]
+    networks: [default, database]
+    environment: *app_environment
+    depends_on:
+      api:
+        condition: service_healthy
+    stop_grace_period: 5m
+  web:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:80"
+  monitor:
+    image: ghcr.io/dgtlmoon/changedetection.io:0.71.1
+    profiles: ["live-monitor"]
+    ports:
+      - "127.0.0.1:5000:5000"
+    volumes:
+      - monitor_data:/datastore
+
+volumes:
+  pgdata:
+  monitor_data:
+
+
+networks:
+  database:
+    internal: true
+

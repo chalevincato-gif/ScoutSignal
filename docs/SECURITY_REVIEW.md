@@ -1,0 +1,22 @@
+# ScoutSignal security review
+
+This source review covers v0.3.5. Findings below distinguish verified code or configuration from risks that depend on deployment. Dependency advisories, running instances and cross-tenant behavior were outside the static verification.
+
+| Severity | Status | Finding and release action |
+| --- | --- | --- |
+| Critical | No finding identified | This scope provides no assurance about a deployed instance. |
+| High | Verified configuration, conditional exposure | Demo mode assigns requests a shared owner principal. The shipped Compose ports bind to loopback, and application production mode requires authenticated mode. Keep the demo private and configure production mode before network exposure. [Auth](../scoutsignal/auth.py) · [Compose](../compose.yaml) |
+| High | Verified trust configuration | Compose gives the API and worker access to PostgreSQL on an internal network using host trust authentication. Require password authentication with an application-specific role and restrict database network membership in production. [Compose](../compose.yaml) |
+| High | Verified forwarding boundary, conditional risk | Authenticated owners can submit monitoring URLs, which the optional changedetection.io adapter forwards to its service. Restrict the monitor service's egress to approved targets and verify upstream URL and redirect policy before enabling live monitoring for untrusted users. Upstream enforcement and network reachability require deployment testing. [API](../scoutsignal/api.py) · [Adapter](../scoutsignal/adapters.py) |
+| Medium | Verified control gap | Public registration and login lack app-level throttling and use CPU-intensive password hashing. Apply request budgets and rate limits at ingress before public exposure. [Auth](../scoutsignal/auth.py) |
+| Medium | Verified build behavior | Backend requirements use version ranges, and container image tags float. Review resolved Python and npm dependencies and image contents before publishing. Record exact versions and advisories in release evidence. [Backend requirements](../requirements.txt) · [Frontend lockfile](../frontend/package-lock.json) · [Deployment review](DEPLOYMENT_REVIEW.md) |
+| Low | Recommendation | Review reverse-proxy logging and HTTP error handling for sensitive operational data. Validation responses omit raw input, and unique constraint failures return a generic conflict response. Unexpected infrastructure errors and log access still need deployment review. [API](../scoutsignal/api.py) |
+| Informational | Verified source control | Passwords use salted scrypt. Sessions store SHA-256 digests of random tokens and enforce expiry and current workspace membership. The cookie is HttpOnly and SameSite=Lax, with Secure in production. Authenticated mutations require a token-derived CSRF header. [Auth](../scoutsignal/auth.py) |
+| Informational | Verified source control | Route authorization checks scoped roles. Workspace repositories scope root objects and related records. Test both allowed actions and cross-workspace denial through the chosen production proxy before release. [API](../scoutsignal/api.py) · [Repositories](../scoutsignal/repositories.py) |
+| Informational | Verified design boundary | Web excerpts are untrusted prompt input. Providers receive structured output instructions and no action tools. The server verifies evidence references and quotations. Interpretation quality and prompt injection resistance still require human assessment. Ollama is restricted to a loopback HTTP origin and does not inherit proxy settings. [Architecture](ARCHITECTURE.md) · [Provider](../scoutsignal/research_providers.py) |
+
+## Release checks
+
+- Keep runtime state, local credentials, benchmark exports and review packets out of the candidate tree. Review both the initial staged diff and final Git history before publication.
+- Inventory runtime Python frameworks and libraries from `requirements.txt`, development Python tooling from `requirements-dev.txt`, React and build tooling from the frontend manifest and lockfile, and all container images from the Dockerfiles and Compose. Review advisories against resolved versions in CI.
+- Use authenticated HTTPS ingress, restrict access to administration and internal services, and review session expiration, personal data retention and log permissions for the intended deployment. Populate credentials through deployment secret management. [Environment template](../.env.example)
