@@ -1,4 +1,4 @@
-# ScoutSignal v0.3.5
+# ScoutSignal 
 
 ScoutSignal turns competitor website changes into evidence-backed marketing experiments that a reviewer can approve or reject. The dashboard runs locally and defaults to deterministic monitoring and analysis.
 
